@@ -7,6 +7,8 @@ PORT = '/dev/ttyGS0'
 BAUD_RATE = 115200
 SEND_INTERVAL = 1.0
 
+streamInfo = 0
+
 buzzer_state = "OFF"
 EXPECTED_PIN = 1234
 
@@ -50,10 +52,11 @@ try:
 
                         if is_valid:
                             print("[AUTH] PIN verified! Access granted.")
-                            send_json({"AUTH": "OK"})
+                            send_json({"PIN_STATUS": "AUTHORISED"})
+                            streamInfo = 1
                         else:
                             print(f"[AUTH] Invalid PIN received: {received_pin}")
-                            send_json({"AUTH": "FAIL"})
+                            send_json({"PIN_STATUS": "UNAUTHORISED"})
 
                     else:
                         print(f"Unknown JSON command: {data}")
@@ -62,7 +65,7 @@ try:
                     print(f"Invalid JSON received: {raw_line}")
 
         now = time.monotonic()
-        if now - last_sent >= SEND_INTERVAL:
+        if streamInfo == 1 and now - last_sent >= SEND_INTERVAL:
             telemetry = {
                 "mq2": random.randint(20, 100),
                 "rh": random.randint(60, 70),
